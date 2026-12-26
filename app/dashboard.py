@@ -1,41 +1,25 @@
-
 import importlib
 from app.missions import add_unknown_champion_tab
 import gradio as gr
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-
-from src.analytics.overview import (
-    get_medal_statistics,
-    get_athlete_statistics,
-)
+from src.analytics.overview import (get_medal_statistics,get_athlete_statistics,)
 from src.analytics.athletes import get_athlete_analytics
 from src.analytics.schedule import get_schedule_data
 
-# "global" is a Python keyword, so import the module dynamically.
+# "global" is a Python keyword, so import the module dynamically
 global_analytics = importlib.import_module("src.analytics.global")
 
-
-# --------------------------------------------------
 # DATA PREPARATION
-# --------------------------------------------------
-
 medal_stats, top_countries = get_medal_statistics()
 athlete_stats = get_athlete_statistics()
-
 global_medals = global_analytics.get_global_medal_data()
-
 gender, disciplines, age, height = get_athlete_analytics()
-
-schedule_stats, schedule_disciplines, schedule_dates, venues = (
-    get_schedule_data()
-)
+schedule_stats, schedule_disciplines, schedule_dates, venues = (get_schedule_data())
 
 
-# --------------------------------------------------
 # CHART CONFIGURATION
-# --------------------------------------------------
 
 COLORS = {
     "gold": "#D9A441",
@@ -63,12 +47,9 @@ def style_figure(fig, title):
     return fig
 
 
-# --------------------------------------------------
 # OVERVIEW CHARTS
-# --------------------------------------------------
 
 def create_medal_pie():
-
     fig = go.Figure(
         data=[
             go.Pie(
@@ -92,11 +73,8 @@ def create_medal_pie():
 
     return style_figure(fig, "Medal Distribution")
 
-
 def create_top_countries():
-
     data = top_countries.sort_values("Total", ascending=True)
-
     fig = px.bar(
         data,
         x="Total",
@@ -106,14 +84,10 @@ def create_top_countries():
         color="Total",
         color_continuous_scale="Blues",
     )
-
     fig.update_layout(coloraxis_showscale=False)
-
     return style_figure(fig, "Top 10 Countries by Medals")
 
-
 def create_gender_chart():
-
     fig = px.pie(
         gender,
         names="Gender",
@@ -125,22 +99,12 @@ def create_gender_chart():
             "Male": COLORS["male"],
         },
     )
-
     return style_figure(fig, "Athletes by Gender")
-
-
-# --------------------------------------------------
 # GLOBAL CHARTS
-# --------------------------------------------------
 
 def create_global_medal_chart():
-
-    data = global_medals.head(10).sort_values(
-        "Total", ascending=True
-    )
-
+    data = global_medals.head(10).sort_values("Total", ascending=True)
     fig = go.Figure()
-
     for column, color in [
         ("Gold Medal", COLORS["gold"]),
         ("Silver Medal", COLORS["silver"]),
@@ -161,9 +125,7 @@ def create_global_medal_chart():
     return style_figure(fig, "Medals by Country and Type")
 
 
-# --------------------------------------------------
 # ATHLETE CHARTS
-# --------------------------------------------------
 
 def create_discipline_chart():
 
@@ -185,7 +147,6 @@ def create_discipline_chart():
 
     return style_figure(fig, "Top 10 Olympic Disciplines")
 
-
 def create_age_chart():
 
     fig = px.bar(
@@ -199,7 +160,6 @@ def create_age_chart():
     fig.update_layout(coloraxis_showscale=False)
 
     return style_figure(fig, "Athlete Age Distribution")
-
 
 def create_height_chart():
 
@@ -224,9 +184,7 @@ def create_height_chart():
     return style_figure(fig, "Average Height by Gender")
 
 
-# --------------------------------------------------
 # SCHEDULE CHARTS
-# --------------------------------------------------
 
 def create_schedule_discipline_chart():
 
@@ -261,9 +219,8 @@ def create_schedule_date_chart():
     return style_figure(fig, "Schedule Records Over Time")
 
 
-# --------------------------------------------------
+
 # GRADIO DASHBOARD
-# --------------------------------------------------
 
 def create_dashboard():
 
@@ -287,9 +244,7 @@ def create_dashboard():
 
         # OVERVIEW
         with gr.Tab("Overview"):
-
             gr.Markdown("## Olympic Games at a Glance")
-
             with gr.Row():
                 gr.Number(
                     value=medal_stats["total_athletes"]
