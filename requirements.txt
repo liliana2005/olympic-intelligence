@@ -1,0 +1,14 @@
+gradio
+pandas
+numpy
+scikit-learn
+plotly
+matplotlib
+seaborn
+joblib
+wandb
+shap
+xgboost
+lightgbm
+pycountry
+geopandas
