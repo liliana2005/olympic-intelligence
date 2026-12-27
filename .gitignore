@@ -13,3 +13,16 @@ data/processed/*
 *.joblib
 *.h5
 *.pt
+# Local experiment files
+wandb/
+app_old.py
+
+# Ignore all trained models by default
+*.joblib
+
+# Keep only the selected ML models
+!models/kmeans_clustering.joblib
+!models/knn_similarity.joblib
+!models/xgboost_sport_classifier.joblib
+# Accidental nested project copy
+/olympic-intelligence/
