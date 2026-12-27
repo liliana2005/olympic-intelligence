@@ -1,5 +1,8 @@
 import importlib
-from app.missions import add_unknown_champion_tab
+from app.missions import (
+    add_guess_champion_tab,
+    add_personal_prediction_tab,
+)
 import gradio as gr
 import pandas as pd
 import plotly.express as px
@@ -7,7 +10,9 @@ import plotly.graph_objects as go
 from src.analytics.overview import (get_medal_statistics,get_athlete_statistics,)
 from src.analytics.athletes import get_athlete_analytics
 from src.analytics.schedule import get_schedule_data
-
+from app.olympic_twin import add_olympic_twin_tab
+from app.hidden_pattern import add_hidden_pattern_tab
+from app.olympic_detective import add_olympic_detective_tab
 # "global" is a Python keyword, so import the module dynamically
 global_analytics = importlib.import_module("src.analytics.global")
 
@@ -222,6 +227,7 @@ def create_schedule_date_chart():
 
 # GRADIO DASHBOARD
 
+
 def create_dashboard():
 
     with gr.Blocks(
@@ -232,114 +238,220 @@ def create_dashboard():
         title="Olympic Intelligence",
     ) as dashboard:
 
-        gr.Markdown(
-            """
-            # 🏅 OLYMPIC INTELLIGENCE
-            ### Paris 2024 — Scouting, Discovery & Decision Intelligence
+        gr.Markdown("""
+        # 🏅 OLYMPIC INTELLIGENCE
+        ### Paris 2024 — Scouting, Discovery & Decision Intelligence
 
-            Explore Olympic athletes, countries, medals, disciplines,
-            schedules and venues through interactive analytics.
-            """
-        )
+        Explore Olympic athletes, countries, medals, disciplines,
+        schedules and venues through interactive analytics.
+        """)
 
-        # OVERVIEW
-        with gr.Tab("Overview"):
-            gr.Markdown("## Olympic Games at a Glance")
-            with gr.Row():
-                gr.Number(
-                    value=medal_stats["total_athletes"]
-                    if "total_athletes" in medal_stats
-                    else athlete_stats["total_athletes"],
-                    label="Total Athletes",
-                    interactive=False,
-                )
+        # =================================================
+        # MAIN NAVIGATION
+        # =================================================
 
-                gr.Number(
-                    value=medal_stats["total_countries"],
-                    label="Countries",
-                    interactive=False,
-                )
+        with gr.Tabs():
 
-                gr.Number(
-                    value=medal_stats["total_medals"],
-                    label="Total Medals",
-                    interactive=False,
-                )
+            # =============================================
+            # 1. OVERVIEW
+            # =============================================
 
-                gr.Number(
-                    value=athlete_stats["disciplines"],
-                    label="Disciplines",
-                    interactive=False,
-                )
+            with gr.Tab("Overview"):
 
-            with gr.Row():
-                gr.Plot(value=create_medal_pie())
+                gr.Markdown("## Olympic Games at a Glance")
 
-                gr.Plot(value=create_gender_chart())
+                with gr.Row():
+                    gr.Number(
+                        value=medal_stats["total_athletes"]
+                        if "total_athletes" in medal_stats
+                        else athlete_stats["total_athletes"],
+                        label="Total Athletes",
+                        interactive=False,
+                    )
 
-            gr.Plot(value=create_top_countries())
+                    gr.Number(
+                        value=medal_stats["total_countries"],
+                        label="Countries",
+                        interactive=False,
+                    )
 
-        # GLOBAL
-        with gr.Tab("Global Analytics"):
+                    gr.Number(
+                        value=medal_stats["total_medals"],
+                        label="Total Medals",
+                        interactive=False,
+                    )
 
-            gr.Markdown("## Global Olympic Performance")
+                    gr.Number(
+                        value=athlete_stats["disciplines"],
+                        label="Disciplines",
+                        interactive=False,
+                    )
 
-            with gr.Row():
-                gr.Plot(value=create_global_medal_chart())
+                with gr.Row():
+                    gr.Plot(value=create_medal_pie())
+                    gr.Plot(value=create_gender_chart())
 
-                gr.Dataframe(
-                    value=global_medals[
-                        [
-                            "Rank",
-                            "country_code",
-                            "Gold Medal",
-                            "Silver Medal",
-                            "Bronze Medal",
-                            "Total",
-                        ]
-                    ].head(10),
-                    label="Top 10 Countries",
-                    interactive=False,
-                )
+                gr.Plot(value=create_top_countries())
 
-        # ATHLETES
-        with gr.Tab("Athletes"):
+            # =============================================
+            # 2. ANALYTICS
+            # =============================================
 
-            gr.Markdown("## Athlete Analytics")
+            with gr.Tab("Analytics"):
 
-            with gr.Row():
-                gr.Plot(value=create_gender_chart())
+                with gr.Tabs():
 
-                gr.Plot(value=create_height_chart())
+                    # GLOBAL ANALYTICS
+                    with gr.Tab("Global Analytics"):
 
-            with gr.Row():
-                gr.Plot(value=create_discipline_chart())
+                        gr.Markdown("## Global Olympic Performance")
 
-                gr.Plot(value=create_age_chart())
+                        with gr.Row():
+                            gr.Plot(value=create_global_medal_chart())
 
-            gr.Markdown("### Athlete Statistics")
+                            gr.Dataframe(
+                                value=global_medals[
+                                    [
+                                        "Rank",
+                                        "country_code",
+                                        "Gold Medal",
+                                        "Silver Medal",
+                                        "Bronze Medal",
+                                        "Total",
+                                    ]
+                                ].head(10),
+                                label="Top 10 Countries",
+                                interactive=False,
+                            )
 
-            gr.JSON(value=athlete_stats)
+                    # ATHLETES
+                    with gr.Tab("Athletes"):
 
-        # SCHEDULE & VENUES
-        with gr.Tab("Schedule & Venues"):
+                        gr.Markdown("## Athlete Analytics")
 
-            gr.Markdown("## Olympic Schedule")
+                        gr.Markdown("### Athlete Statistics")
 
-            gr.JSON(value=schedule_stats)
+                        with gr.Row():
+                            gr.Number(
+                                value=athlete_stats["total_athletes"],
+                                label="Total Athletes",
+                                precision=0,
+                                interactive=False,
+                            )
 
-            with gr.Row():
-                gr.Plot(value=create_schedule_discipline_chart())
+                            gr.Number(
+                                value=athlete_stats["male_athletes"],
+                                label="Male Athletes",
+                                precision=0,
+                                interactive=False,
+                            )
 
-                gr.Plot(value=create_schedule_date_chart())
+                            gr.Number(
+                                value=athlete_stats["female_athletes"],
+                                label="Female Athletes",
+                                precision=0,
+                                interactive=False,
+                            )
 
-            gr.Markdown("### Olympic Venues")
+                        with gr.Row():
+                            gr.Number(
+                                value=athlete_stats["average_age"],
+                                label="Average Age",
+                                precision=2,
+                                interactive=False,
+                            )
 
-            gr.Dataframe(
-                value=venues,
-                label="Paris 2024 Venues",
-                interactive=False,
-            )
-        add_unknown_champion_tab()
+                            gr.Number(
+                                value=athlete_stats["average_height"],
+                                label="Average Height (cm)",
+                                precision=2,
+                                interactive=False,
+                            )
+
+                            gr.Number(
+                                value=athlete_stats["disciplines"],
+                                label="Disciplines",
+                                precision=0,
+                                interactive=False,
+                            )
+
+                        gr.Markdown(
+                            "*Average height excludes athletes with missing measurements.*"
+                        )
+
+                        gr.Markdown("### Athlete Demographics & Distribution")
+
+                        with gr.Row():
+                            gr.Plot(value=create_gender_chart())
+                            gr.Plot(value=create_height_chart())
+
+                        with gr.Row():
+                            gr.Plot(value=create_discipline_chart())
+                            gr.Plot(value=create_age_chart())
+
+                    # SCHEDULE & VENUES
+                    with gr.Tab("Schedule & Venues"):
+
+                        gr.Markdown("## Olympic Schedule")
+
+                        gr.Markdown("###  Schedule Overview")
+
+                        with gr.Row():
+                            gr.Number(
+                                value=schedule_stats["total_schedule_records"],
+                                label="Total Schedule Records",
+                                precision=0,
+                                interactive=False,
+                            )
+
+                            gr.Number(
+                                value=schedule_stats["total_disciplines"],
+                                label="Disciplines",
+                                precision=0,
+                                interactive=False,
+                            )
+
+                        with gr.Row():
+                            gr.Number(
+                                value=schedule_stats["total_venues"],
+                                label="Olympic Venues",
+                                precision=0,
+                                interactive=False,
+                            )
+
+                            gr.Number(
+                                value=schedule_stats["missing_start_dates"],
+                                label="Missing Start Dates",
+                                precision=0,
+                                interactive=False,
+                            )
+
+                        gr.Markdown("### Schedule Analytics")
+
+                        with gr.Row():
+                            gr.Plot(value=create_schedule_discipline_chart())
+                            gr.Plot(value=create_schedule_date_chart())
+
+                        gr.Markdown("### Olympic Venues")
+
+                        gr.Dataframe(
+                            value=venues,
+                            label="Paris 2024 Venues",
+                            interactive=False,
+                        )
+
+            # =============================================
+            # 3. AI MISSIONS
+            # =============================================
+
+            with gr.Tab("AI Missions"):
+
+                with gr.Tabs():
+
+                    add_guess_champion_tab()
+                    add_personal_prediction_tab()
+                    add_olympic_twin_tab()
+                    add_hidden_pattern_tab()
+                    add_olympic_detective_tab()
 
     return dashboard
