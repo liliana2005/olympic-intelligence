@@ -1,18 +1,21 @@
 import importlib
-from app.missions import (
-    add_guess_champion_tab,
-    add_personal_prediction_tab,
+from app.missions import add_guess_champion_tab
+from app.mission_rewrite_history import add_history_rewrite_tab
+from app.ml_missions import (
+    add_sport_prediction_tab,
+    add_similar_athletes_tab,
+    add_clustering_tab,
 )
+
+from app.olympic_twin import add_olympic_twin_tab
+from app.hidden_pattern import add_hidden_pattern_tab
+from app.olympic_detective import add_olympic_detective_tab
 import gradio as gr
-import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from src.analytics.overview import (get_medal_statistics,get_athlete_statistics,)
 from src.analytics.athletes import get_athlete_analytics
 from src.analytics.schedule import get_schedule_data
-from app.olympic_twin import add_olympic_twin_tab
-from app.hidden_pattern import add_hidden_pattern_tab
-from app.olympic_detective import add_olympic_detective_tab
 # "global" is a Python keyword, so import the module dynamically
 global_analytics = importlib.import_module("src.analytics.global")
 
@@ -65,13 +68,7 @@ def create_medal_pie():
                     medal_stats["total_bronze"],
                 ],
                 hole=0.55,
-                marker=dict(
-                    colors=[
-                        COLORS["gold"],
-                        COLORS["silver"],
-                        COLORS["bronze"],
-                    ]
-                ),
+                marker=dict(colors=[COLORS["gold"],COLORS["silver"],COLORS["bronze"],]),
             )
         ]
     )
@@ -239,7 +236,7 @@ def create_dashboard():
     ) as dashboard:
 
         gr.Markdown("""
-        # 🏅 OLYMPIC INTELLIGENCE
+        # OLYMPIC INTELLIGENCE
         ### Paris 2024 — Scouting, Discovery & Decision Intelligence
 
         Explore Olympic athletes, countries, medals, disciplines,
@@ -448,10 +445,23 @@ def create_dashboard():
 
                 with gr.Tabs():
 
+                    # Mission 1: Guess the Champion
                     add_guess_champion_tab()
-                    add_personal_prediction_tab()
-                    add_olympic_twin_tab()
-                    add_hidden_pattern_tab()
+
+                    # Mission 2: Discover Your Discipline
+                    add_sport_prediction_tab()
+
+                    # Mission 3: Find Your Olympic Twin
+                    add_similar_athletes_tab()
+
+                    # Mission 4: Find the Hidden Pattern
+                    add_clustering_tab()
+
+                    # Mission 5: Olympic Detective
                     add_olympic_detective_tab()
+                    
+                    # Mission 6: Rewrite Olympic History
+                    add_history_rewrite_tab()
 
     return dashboard
+
