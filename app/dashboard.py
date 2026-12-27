@@ -1,5 +1,11 @@
-import importlib
+﻿import importlib
 from app.missions import add_unknown_champion_tab
+
+from app.ml_missions import (
+    add_sport_prediction_tab,
+    add_similar_athletes_tab,
+    add_clustering_tab,
+)
 import gradio as gr
 import pandas as pd
 import plotly.express as px
@@ -234,8 +240,8 @@ def create_dashboard():
 
         gr.Markdown(
             """
-            # 🏅 OLYMPIC INTELLIGENCE
-            ### Paris 2024 — Scouting, Discovery & Decision Intelligence
+            # ðŸ… OLYMPIC INTELLIGENCE
+            ### Paris 2024 â€” Scouting, Discovery & Decision Intelligence
 
             Explore Olympic athletes, countries, medals, disciplines,
             schedules and venues through interactive analytics.
@@ -340,6 +346,11 @@ def create_dashboard():
                 label="Paris 2024 Venues",
                 interactive=False,
             )
+        # ML FEATURES - LILIANA
         add_unknown_champion_tab()
+        add_sport_prediction_tab()
+        add_similar_athletes_tab()
+        add_clustering_tab()
 
     return dashboard
+
