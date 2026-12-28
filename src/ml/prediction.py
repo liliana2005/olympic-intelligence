@@ -2,6 +2,8 @@
 import joblib
 import pandas as pd
 from pathlib import Path
+import time
+from src.ml.prediction_logger import log_prediction
 
 # Project paths
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,6 +70,24 @@ def predict(age, gender, height, weight, country_code, top_k=3):
 
     return results
 
+def predict_with_logging(age, gender, height, weight, country_code, top_k=3):
+    """Run prediction and log its latency and results."""
+
+    start_time = time.perf_counter()
+
+    predictions = predict(
+        age, gender, height, weight, country_code, top_k
+    )
+
+    latency_ms = (time.perf_counter() - start_time) * 1000
+
+    try:
+        log_prediction(predictions, latency_ms)
+        print(f"[Prediction Logger] Saved successfully ({latency_ms:.2f} ms)")
+    except Exception as exc:
+        print(f"[Prediction Logger] Warning: {exc}")
+
+    return predictions
 
 def predict_sport(age, gender, height, weight, country_code):
     """
