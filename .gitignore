@@ -26,3 +26,6 @@ app_old.py
 !models/xgboost_sport_classifier.joblib
 # Accidental nested project copy
 /olympic-intelligence/
+
+# Local prediction monitoring logs
+data/monitoring/

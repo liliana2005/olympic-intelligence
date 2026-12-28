@@ -9,15 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def add_sport_prediction_tab():
-    from src.ml.prediction import predict
+    from src.ml.prediction import predict_with_logging
+    from src.ml.explainability import explain_prediction
 
     with gr.Tab("Sport Prediction - XGBoost"):
         gr.Markdown(
             """
             ## Discover your most likely Olympic sports
 
-            Enter an athlete profile. The XGBoost model will suggest
-            the three most likely Olympic disciplines.
+            XGBoost suggests three sports. SHAP explains the strongest
+            factors behind the top prediction.
             """
         )
 
@@ -30,7 +31,6 @@ def add_sport_prediction_tab():
                 height = gr.Number(value=180, label="Height (cm)")
                 weight = gr.Number(value=75, label="Weight (kg)")
                 country = gr.Textbox(value="USA", label="Country code")
-
                 button = gr.Button("Predict sports", variant="primary")
 
             with gr.Column():
@@ -42,23 +42,62 @@ def add_sport_prediction_tab():
                 )
                 message = gr.Markdown()
 
+        shap_plot = gr.Plot(label="SHAP explanation - Top prediction")
+
         def run(age, gender, height, weight, country):
-            predictions = predict(
-                age, gender, height, weight, country.strip().upper()
+            country_code = country.strip().upper()
+
+            predictions = predict_with_logging(
+                age, gender, height, weight, country_code
             )
+
+            explanation = explain_prediction(
+                age, gender, height, weight, country_code
+            )
+
             table = [
                 [i, item["sport"], item["confidence"]]
                 for i, item in enumerate(predictions, 1)
             ]
-            return table, (
-                "**Note:** Scores are model outputs, not calibrated "
-                "probabilities. These are experimental suggestions."
+
+            explanation_df = pd.DataFrame(explanation["explanation"])
+
+            fig = px.bar(
+                explanation_df,
+                x="contribution",
+                y="feature",
+                color="impact",
+                orientation="h",
+                color_discrete_map={
+                    "Positive": "#16A34A",
+                    "Negative": "#DC2626",
+                },
+                title=f"Why did the model predict {explanation['sport']}?",
+                labels={
+                    "contribution": "SHAP contribution (raw model score)",
+                    "feature": "Feature",
+                    "impact": "Impact",
+                },
             )
+
+            fig.update_layout(
+                yaxis={"categoryorder": "total ascending"},
+                showlegend=True,
+            )
+
+            note = (
+                "**Note:** Model scores are not calibrated probabilities. "
+                "SHAP contributions explain the raw model score, not causal "
+                "relationships. For categorical features, a negative "
+                "contribution can reflect an encoded category's effect."
+            )
+
+            return table, note, fig
 
         button.click(
             run,
             inputs=[age, gender, height, weight, country],
-            outputs=[results, message],
+            outputs=[results, message, shap_plot],
         )
 
 
