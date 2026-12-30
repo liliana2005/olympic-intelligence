@@ -17,6 +17,11 @@ from src.analytics.overview import (get_medal_statistics,get_athlete_statistics,
 from src.analytics.athletes import get_athlete_analytics
 from src.analytics.schedule import get_schedule_data
 # "global" is a Python keyword, so import the module dynamically
+
+
+
+
+
 global_analytics = importlib.import_module("src.analytics.global")
 
 # DATA PREPARATION
@@ -243,15 +248,9 @@ def create_dashboard():
         schedules and venues through interactive analytics.
         """)
 
-        # =================================================
-        # MAIN NAVIGATION
-        # =================================================
-
         with gr.Tabs():
 
-            # =============================================
             # 1. OVERVIEW
-            # =============================================
 
             with gr.Tab("Overview"):
 
@@ -290,9 +289,7 @@ def create_dashboard():
 
                 gr.Plot(value=create_top_countries())
 
-            # =============================================
             # 2. ANALYTICS
-            # =============================================
 
             with gr.Tab("Analytics"):
 
@@ -372,9 +369,6 @@ def create_dashboard():
                                 interactive=False,
                             )
 
-                        gr.Markdown(
-                            "*Average height excludes athletes with missing measurements.*"
-                        )
 
                         gr.Markdown("### Athlete Demographics & Distribution")
 
@@ -437,9 +431,7 @@ def create_dashboard():
                             interactive=False,
                         )
 
-            # =============================================
             # 3. AI MISSIONS
-            # =============================================
 
             with gr.Tab("AI Missions"):
 

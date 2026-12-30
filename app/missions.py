@@ -10,9 +10,7 @@ from sklearn.model_selection import train_test_split
 from src.ml.model_interface import predict_top3
 
 
-# =========================================================
 # PATHS AND MODEL
-# =========================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,9 +18,7 @@ DATA_PATH = PROJECT_ROOT / "data" / "processed" / "athletes_clean.csv"
 MODEL_PATH = PROJECT_ROOT / "data" / "processed" / "random_forest_baseline.joblib"
 
 
-# =========================================================
 # MYSTERY ATHLETE POOL
-# =========================================================
 
 def load_mystery_pool():
 
