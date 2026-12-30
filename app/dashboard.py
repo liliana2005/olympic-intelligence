@@ -509,7 +509,7 @@ def create_dashboard():
                 with gr.Tabs():
 
                     # Mission 1: Guess the Champion
-                    add_guess_champion_tab()
+                    #add_guess_champion_tab()
 
                     # Mission 2: Discover Your Discipline
                     add_sport_prediction_tab()
