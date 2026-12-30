@@ -66,13 +66,11 @@ df["age"] = (
 df = df[df["function"] == "Athlete"].copy()
 
 df["height"] = df["height"].replace(0, np.nan)
-df["weight"] = df["weight"].replace(0, np.nan)
 
 features = [
     "age",
     "gender",
     "height",
-    "weight",
     "country_code"
 ]
 
@@ -173,7 +171,7 @@ def train_sweep():
         print("Parameters:", dict(config))
 
         # Preprocessing is fitted ONLY on training data
-        numeric_features = ["age", "height", "weight"]
+        numeric_features = ["age", "height"]
         categorical_features = ["gender", "country_code"]
 
         numeric_transformer = Pipeline([

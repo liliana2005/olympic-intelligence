@@ -32,9 +32,8 @@ df["age"] = (reference_date - df["birth_date"]).dt.days / 365.25
 
 df = df[df["function"] == "Athlete"].copy()
 df["height"] = df["height"].replace(0, np.nan)
-df["weight"] = df["weight"].replace(0, np.nan)
 
-features = ["age", "gender", "height", "weight", "country_code"]
+features = ["age", "gender", "height", "country_code"]
 df = df.dropna(subset=["sport", "age", "gender", "country_code"])
 
 X = df[features]
@@ -53,7 +52,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 
 # 5. Preprocessing
-numeric_features = ["age", "height", "weight"]
+numeric_features = ["age", "height"]
 categorical_features = ["gender", "country_code"]
 
 numeric_transformer = Pipeline([

@@ -1,4 +1,3 @@
-
 import joblib
 import pandas as pd
 from pathlib import Path
@@ -22,20 +21,9 @@ def load_model():
     )
 
 
-def predict(age, gender, height, weight, country_code, top_k=3):
+def predict(age, gender, height, country_code, top_k=3):
     """
     Predict the most likely Olympic sports for an athlete.
-
-    Parameters:
-        age (int): Athlete's age.
-        gender (str): Athlete's gender.
-        height (float): Height in centimeters.
-        weight (float): Weight in kilograms.
-        country_code (str): Three-letter country code.
-        top_k (int): Number of sports to return (default: 3).
-
-    Returns:
-        list: Predicted sports with their model scores.
     """
     if top_k < 1:
         raise ValueError("top_k must be at least 1")
@@ -46,17 +34,12 @@ def predict(age, gender, height, weight, country_code, top_k=3):
         "age": age,
         "gender": gender,
         "height": height,
-        "weight": weight,
         "country_code": country_code
     }], columns=FEATURES)
 
-    # Apply the same preprocessing used during training
     X = preprocessor.transform(athlete)
-
-    # Get prediction probabilities
     probabilities = model.predict_proba(X)[0]
 
-    # Select the top-k predictions
     top_indices = probabilities.argsort()[-top_k:][::-1]
 
     results = []
@@ -71,13 +54,11 @@ def predict(age, gender, height, weight, country_code, top_k=3):
 
     return results
 
-def predict_with_logging(age, gender, height, weight, country_code, top_k=3):
-    """Run prediction and log its latency and results."""
-
+def predict_with_logging(age, gender, height, country_code, top_k=3):
     start_time = time.perf_counter()
 
     predictions = predict(
-        age, gender, height, weight, country_code, top_k
+        age, gender, height, country_code, top_k
     )
 
     latency_ms = (time.perf_counter() - start_time) * 1000
@@ -90,16 +71,17 @@ def predict_with_logging(age, gender, height, weight, country_code, top_k=3):
 
     return predictions
 
-def predict_sport(age, gender, height, weight, country_code):
+
+def predict_sport(age, gender, height, country_code):
     """
     Backward-compatible function for existing integrations.
     Returns the top 3 predicted sports.
     """
-    return predict(age, gender, height, weight, country_code)
+    return predict(age, gender, height, country_code)
 
 
 if __name__ == "__main__":
-    result = predict(25, "Male", 180, 75, "USA")
+    result = predict(25, "Male", 180, "USA")
 
     print("\n========== SPORT PREDICTION ==========")
 

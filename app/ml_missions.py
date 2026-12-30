@@ -28,7 +28,6 @@ def add_sport_prediction_tab():
                     ["Female", "Male"], value="Male", label="Gender"
                 )
                 height = gr.Number(value=180, label="Height (cm)")
-                weight = gr.Number(value=75, label="Weight (kg)")
                 country = gr.Textbox(value="USA", label="Country code")
                 button = gr.Button("Predict sports", variant="primary")
 
@@ -43,15 +42,15 @@ def add_sport_prediction_tab():
 
         shap_plot = gr.Plot(label="SHAP explanation - Top prediction")
 
-        def run(age, gender, height, weight, country):
+        def run(age, gender, height, country):
             country_code = country.strip().upper()
 
             predictions = predict_with_logging(
-                age, gender, height, weight, country_code
+                age, gender, height, country_code
             )
             from src.ml.explainability import explain_prediction
             explanation = explain_prediction(
-                age, gender, height, weight, country_code
+                age, gender, height, country_code
             )
 
             table = [
@@ -95,7 +94,7 @@ def add_sport_prediction_tab():
 
         button.click(
             run,
-            inputs=[age, gender, height, weight, country],
+            inputs=[age, gender, height, country],
             outputs=[results, message, shap_plot],
         )
 
@@ -177,7 +176,6 @@ def add_similar_athletes_tab():
         )
 
 
-
 def add_clustering_tab():
     data_path = ROOT / "data" / "processed" / "athlete_clusters.csv"
 
@@ -238,13 +236,13 @@ def add_clustering_tab():
             "weight": "Weight (kg)",
         }).round(1)
 
-
         # Initial PCA visualization
         fig = px.scatter(
             data,
             x="pca_1",
             y="pca_2",
             color=data["cluster"].astype(str),
+            render_mode="webgl",
             hover_name="name",
             hover_data={
                 "sport": True,
@@ -334,12 +332,6 @@ def add_clustering_tab():
             label="Top 5 sports",
         )
 
-        
-        
-        
-
-        
-
         gr.Markdown("### 4. Explore athletes")
 
         athletes_table = gr.Dataframe(
@@ -378,13 +370,13 @@ def add_clustering_tab():
                 x="pca_1",
                 y="pca_2",
                 color=subset["cluster"].astype(str),
+                render_mode="webgl",
                 hover_name="name",
                 hover_data={
                     "sport": True,
                     "country": True,
                     "age": ":.1f",
                     "height": ":.1f",
-                    "weight": ":.1f",
                     "pca_1": False,
                     "pca_2": False,
                 },
@@ -491,5 +483,4 @@ def add_clustering_tab():
                 athletes_table,
             ],
         )
-
        

@@ -3,7 +3,7 @@ import ast
 import joblib
 import numpy as np
 import pandas as pd
-
+from functools import lru_cache
 from pathlib import Path
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
@@ -81,6 +81,13 @@ def train_similarity_model():
     return models
 
 
+@lru_cache(maxsize=1)
+def load_similarity_models():
+    if not MODEL_PATH.exists():
+        train_similarity_model()
+
+    return joblib.load(MODEL_PATH)
+
 def find_similar_athletes(
     age,
     gender,
@@ -89,10 +96,7 @@ def find_similar_athletes(
     country_code=None,
     n_neighbors=5,
 ):
-    if not MODEL_PATH.exists():
-        train_similarity_model()
-
-    models = joblib.load(MODEL_PATH)
+    models = load_similarity_models()
 
     if gender not in models:
         raise ValueError("Gender must be Female or Male.")

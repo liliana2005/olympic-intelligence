@@ -1,56 +1,49 @@
-﻿import joblib
-import shap
+﻿import shap
 import numpy as np
 import pandas as pd
 
 from functools import lru_cache
-from pathlib import Path
-
-
-ROOT = Path(__file__).resolve().parents[2]
-MODEL_PATH = ROOT / "models" / "xgboost_sport_classifier.joblib"
+from src.ml.prediction import load_model
 
 
 @lru_cache(maxsize=1)
 def load_explainer():
-    """Load the production model and its SHAP explainer once."""
-    bundle = joblib.load(MODEL_PATH)
+    """Reuse the production model and cache its SHAP explainer."""
 
-    model = bundle["model"]
+    model, preprocessor, label_encoder, features = load_model()
+
     explainer = shap.TreeExplainer(model)
 
-    return bundle, explainer
+    return model, preprocessor, label_encoder, features, explainer
 
 
-def explain_prediction(age, gender, height, weight, country_code, top_k=5):
+
+def explain_prediction(age, gender, height, country_code, top_k=5):
     """Explain the predicted sport using SHAP contributions."""
 
-    bundle, explainer = load_explainer()
-
-    features = bundle["features"]
+    model, preprocessor, label_encoder, features, explainer = load_explainer()
 
     athlete = pd.DataFrame([{
         "age": age,
         "gender": gender,
         "height": height,
-        "weight": weight,
         "country_code": country_code
     }], columns=features)
 
-    X = bundle["preprocessor"].transform(athlete)
+    X = preprocessor.transform(athlete)
 
-    probabilities = bundle["model"].predict_proba(X)[0]
+    probabilities = model.predict_proba(X)[0]
     predicted_index = int(np.argmax(probabilities))
 
-    predicted_sport = bundle["label_encoder"].inverse_transform(
+    predicted_sport = label_encoder.inverse_transform(
         [predicted_index]
     )[0]
 
     shap_values = explainer.shap_values(X)
 
     contributions = shap_values[0, :, predicted_index]
-    feature_names = bundle["preprocessor"].get_feature_names_out()
-
+    feature_names = preprocessor.get_feature_names_out()
+    
     top_indices = np.argsort(np.abs(contributions))[::-1][:top_k]
 
     explanation = []
@@ -62,8 +55,6 @@ def explain_prediction(age, gender, height, weight, country_code, top_k=5):
             display_name = "Age"
         elif name == "numeric__height":
             display_name = "Height"
-        elif name == "numeric__weight":
-            display_name = "Weight"
         elif name.startswith("categorical__country_code_"):
             display_name = "Country: " + name.split("_")[-1]
         elif name.startswith("categorical__gender_"):
