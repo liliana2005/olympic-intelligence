@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def add_sport_prediction_tab():
     from src.ml.prediction import predict_with_logging
-    from src.ml.explainability import explain_prediction
 
     with gr.Tab("Sport Prediction - XGBoost"):
         gr.Markdown(
@@ -50,7 +49,7 @@ def add_sport_prediction_tab():
             predictions = predict_with_logging(
                 age, gender, height, weight, country_code
             )
-
+            from src.ml.explainability import explain_prediction
             explanation = explain_prediction(
                 age, gender, height, weight, country_code
             )

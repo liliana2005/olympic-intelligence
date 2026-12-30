@@ -42,7 +42,6 @@ def load_mystery_pool():
 MYSTERY_POOL = load_mystery_pool()
 DISCIPLINES = sorted(MYSTERY_POOL["target"].unique().tolist())
 
-MODEL = load_random_forest()
 
 # =========================================================
 # MODE 1: GUESS THE CHAMPION
@@ -106,14 +105,14 @@ def submit_guess(guess, hidden_athlete, human_score, ai_score, rounds):
         "age": hidden_athlete["age"],
         "height": hidden_athlete["height"],
     }])
-
-    probabilities = MODEL.predict_proba(athlete_input)[0]
+    model = load_random_forest()
+    probabilities = model.predict_proba(athlete_input)[0]
 
     top_indices = probabilities.argsort()[-3:][::-1]
 
     top3 = [
         {
-            "discipline": MODEL.classes_[i],
+            "discipline": model.classes_[i],
             "score": float(probabilities[i] * 100),
         }
         for i in top_indices

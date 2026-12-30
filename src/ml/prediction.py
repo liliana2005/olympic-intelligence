@@ -4,12 +4,13 @@ import pandas as pd
 from pathlib import Path
 import time
 from src.ml.prediction_logger import log_prediction
+from functools import lru_cache
 
 # Project paths
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATH = ROOT / "models" / "xgboost_sport_classifier.joblib"
 
-
+@lru_cache(maxsize=1)
 def load_model():
     """Load the trained XGBoost model bundle."""
     bundle = joblib.load(MODEL_PATH)

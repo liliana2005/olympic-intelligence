@@ -42,7 +42,6 @@ def load_random_forest():
     return joblib.load(model_path)
 
 
-
 def prepare_data():
     df = pd.read_csv(DATA_PATH)
     # Convert list-like discipline strings into lists.
