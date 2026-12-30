@@ -3,19 +3,17 @@ import ast
 from pathlib import Path
 
 import gradio as gr
-import joblib
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-from src.ml.model_interface import predict_top3
-
+from src.ml.model_interface import predict_top3, load_random_forest
 
 # PATHS AND MODEL
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "athletes_clean.csv"
-MODEL_PATH = PROJECT_ROOT / "data" / "processed" / "random_forest_baseline.joblib"
+
 
 
 # MYSTERY ATHLETE POOL
@@ -44,8 +42,7 @@ def load_mystery_pool():
 MYSTERY_POOL = load_mystery_pool()
 DISCIPLINES = sorted(MYSTERY_POOL["target"].unique().tolist())
 
-MODEL = joblib.load(MODEL_PATH)
-
+MODEL = load_random_forest()
 
 # =========================================================
 # MODE 1: GUESS THE CHAMPION

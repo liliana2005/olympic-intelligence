@@ -12,3 +12,4 @@ xgboost
 lightgbm
 pycountry
 geopandas
+huggingface_hub

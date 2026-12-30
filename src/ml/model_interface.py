@@ -10,11 +10,38 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.ensemble import RandomForestClassifier
+import os
+from functools import lru_cache
+from huggingface_hub import hf_hub_download
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "athletes_clean.csv"
 MODEL_PATH = PROJECT_ROOT / "data" / "processed" / "logistic_regression_baseline.joblib"
+
+
+RANDOM_FOREST_PATH = (
+    PROJECT_ROOT / "data" / "processed" / "random_forest_baseline.joblib"
+)
+
+MODEL_REPO_ID = "rimbouhafs/olympic-intelligence-models"
+
+
+@lru_cache(maxsize=1)
+def load_random_forest():
+    if RANDOM_FOREST_PATH.exists():
+        model_path = RANDOM_FOREST_PATH
+    else:
+        model_path = hf_hub_download(
+            repo_id=MODEL_REPO_ID,
+            filename="random_forest_baseline.joblib",
+            repo_type="model",
+        )
+
+    return joblib.load(model_path)
+
+
 
 def prepare_data():
     df = pd.read_csv(DATA_PATH)
@@ -128,6 +155,25 @@ if __name__ == "__main__":
     train_random_forest()
     
 def predict_top3(gender, age, height):
+    model = load_random_forest()
+
+    athlete = pd.DataFrame([{
+        "gender": gender,
+        "age": age,
+        "height": height
+    }])
+
+    probabilities = model.predict_proba(athlete)[0]
+    top_indices = probabilities.argsort()[-3:][::-1]
+
+    results = []
+    for index in top_indices:
+        results.append({
+            "discipline": model.classes_[index],
+            "probability": round(float(probabilities[index]) * 100, 2)
+        })
+
+    return results
     model_path = (PROJECT_ROOT/ "data" / "processed" / "random_forest_baseline.joblib")
     model = joblib.load(model_path)
     athlete = pd.DataFrame([{
