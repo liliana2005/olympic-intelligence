@@ -1,38 +1,70 @@
-import importlib
-from app.missions import add_guess_champion_tab
-from app.mission_rewrite_history import add_history_rewrite_tab
-from app.ml_missions import (
-    add_sport_prediction_tab,
-    add_similar_athletes_tab,
-    add_clustering_tab,
-)
+import json
+from pathlib import Path
 
-from app.olympic_twin import add_olympic_twin_tab
-from app.hidden_pattern import add_hidden_pattern_tab
-from app.olympic_detective import add_olympic_detective_tab
 import gradio as gr
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-from src.analytics.overview import (get_medal_statistics,get_athlete_statistics,)
-from src.analytics.athletes import get_athlete_analytics
-from src.analytics.schedule import get_schedule_data
-# "global" is a Python keyword, so import the module dynamically
+
+from app.hidden_pattern import add_hidden_pattern_tab
+from app.mission_rewrite_history import add_history_rewrite_tab
+from app.missions import add_guess_champion_tab
+from app.ml_missions import (
+    add_clustering_tab,
+    add_similar_athletes_tab,
+    add_sport_prediction_tab,
+)
+from app.olympic_detective import add_olympic_detective_tab
+from app.olympic_twin import add_olympic_twin_tab
 
 
+# ============================================================
+# STATIC DATA LOADING
+# ============================================================
+
+STATIC_DIR = Path(__file__).resolve().parents[1] / "data" / "static"
+
+OVERVIEW_DIR = STATIC_DIR / "overview"
+ANALYTICS_DIR = STATIC_DIR / "analytics"
 
 
-
-global_analytics = importlib.import_module("src.analytics.global")
-
-# DATA PREPARATION
-medal_stats, top_countries = get_medal_statistics()
-athlete_stats = get_athlete_statistics()
-global_medals = global_analytics.get_global_medal_data()
-gender, disciplines, age, height = get_athlete_analytics()
-schedule_stats, schedule_disciplines, schedule_dates, venues = (get_schedule_data())
+def load_json(path):
+    """Load static JSON data."""
+    with open(path, "r", encoding="utf-8") as file:
+        return json.load(file)
 
 
+# Overview data
+medal_stats = load_json(OVERVIEW_DIR / "medal_stats.json")
+athlete_stats = load_json(OVERVIEW_DIR / "athlete_stats.json")
+
+top_countries = pd.read_csv(OVERVIEW_DIR / "top_countries.csv")
+gender = pd.read_csv(OVERVIEW_DIR / "gender.csv")
+
+
+# Global analytics data
+global_medals = pd.read_csv(ANALYTICS_DIR / "global_medals.csv")
+
+
+# Athlete analytics data
+disciplines = pd.read_csv(ANALYTICS_DIR / "disciplines.csv")
+age = pd.read_csv(ANALYTICS_DIR / "age.csv")
+height = pd.read_csv(ANALYTICS_DIR / "height.csv")
+
+
+# Schedule analytics data
+schedule_stats = load_json(ANALYTICS_DIR / "schedule_stats.json")
+
+schedule_disciplines = pd.read_csv(
+    ANALYTICS_DIR / "schedule_disciplines.csv"
+)
+schedule_dates = pd.read_csv(ANALYTICS_DIR / "schedule_dates.csv")
+venues = pd.read_csv(ANALYTICS_DIR / "venues.csv")
+
+
+# ============================================================
 # CHART CONFIGURATION
+# ============================================================
 
 COLORS = {
     "gold": "#D9A441",
@@ -57,10 +89,13 @@ def style_figure(fig, title):
         margin=dict(l=35, r=25, t=65, b=35),
         legend_title_text="",
     )
+
     return fig
 
 
+# ============================================================
 # OVERVIEW CHARTS
+# ============================================================
 
 def create_medal_pie():
     fig = go.Figure(
@@ -73,15 +108,23 @@ def create_medal_pie():
                     medal_stats["total_bronze"],
                 ],
                 hole=0.55,
-                marker=dict(colors=[COLORS["gold"],COLORS["silver"],COLORS["bronze"],]),
+                marker=dict(
+                    colors=[
+                        COLORS["gold"],
+                        COLORS["silver"],
+                        COLORS["bronze"],
+                    ]
+                ),
             )
         ]
     )
 
     return style_figure(fig, "Medal Distribution")
 
+
 def create_top_countries():
     data = top_countries.sort_values("Total", ascending=True)
+
     fig = px.bar(
         data,
         x="Total",
@@ -91,8 +134,11 @@ def create_top_countries():
         color="Total",
         color_continuous_scale="Blues",
     )
+
     fig.update_layout(coloraxis_showscale=False)
+
     return style_figure(fig, "Top 10 Countries by Medals")
+
 
 def create_gender_chart():
     fig = px.pie(
@@ -106,12 +152,22 @@ def create_gender_chart():
             "Male": COLORS["male"],
         },
     )
+
     return style_figure(fig, "Athletes by Gender")
-# GLOBAL CHARTS
+
+
+# ============================================================
+# GLOBAL ANALYTICS CHARTS
+# ============================================================
 
 def create_global_medal_chart():
-    data = global_medals.head(10).sort_values("Total", ascending=True)
+    data = global_medals.head(10).sort_values(
+        "Total",
+        ascending=True,
+    )
+
     fig = go.Figure()
+
     for column, color in [
         ("Gold Medal", COLORS["gold"]),
         ("Silver Medal", COLORS["silver"]),
@@ -132,12 +188,14 @@ def create_global_medal_chart():
     return style_figure(fig, "Medals by Country and Type")
 
 
-# ATHLETE CHARTS
+# ============================================================
+# ATHLETE ANALYTICS CHARTS
+# ============================================================
 
 def create_discipline_chart():
-
     data = disciplines.sort_values(
-        "Athletes", ascending=True
+        "Athletes",
+        ascending=True,
     )
 
     fig = px.bar(
@@ -154,8 +212,8 @@ def create_discipline_chart():
 
     return style_figure(fig, "Top 10 Olympic Disciplines")
 
-def create_age_chart():
 
+def create_age_chart():
     fig = px.bar(
         age,
         x="Age",
@@ -168,8 +226,8 @@ def create_age_chart():
 
     return style_figure(fig, "Athlete Age Distribution")
 
-def create_height_chart():
 
+def create_height_chart():
     fig = px.bar(
         height,
         x="gender",
@@ -191,12 +249,14 @@ def create_height_chart():
     return style_figure(fig, "Average Height by Gender")
 
 
+# ============================================================
 # SCHEDULE CHARTS
+# ============================================================
 
 def create_schedule_discipline_chart():
-
     data = schedule_disciplines.head(10).sort_values(
-        "Schedule Records", ascending=True
+        "Schedule Records",
+        ascending=True,
     )
 
     fig = px.bar(
@@ -215,7 +275,6 @@ def create_schedule_discipline_chart():
 
 
 def create_schedule_date_chart():
-
     fig = px.line(
         schedule_dates,
         x="Date",
@@ -226,9 +285,9 @@ def create_schedule_date_chart():
     return style_figure(fig, "Schedule Records Over Time")
 
 
-
+# ============================================================
 # GRADIO DASHBOARD
-
+# ============================================================
 
 def create_dashboard():
 
@@ -240,17 +299,22 @@ def create_dashboard():
         title="Olympic Intelligence",
     ) as dashboard:
 
-        gr.Markdown("""
-        # OLYMPIC INTELLIGENCE
-        ### Paris 2024 — Scouting, Discovery & Decision Intelligence
+        gr.Markdown(
+            """
+            # OLYMPIC INTELLIGENCE
 
-        Explore Olympic athletes, countries, medals, disciplines,
-        schedules and venues through interactive analytics.
-        """)
+            ### Paris 2024 — Scouting, Discovery & Decision Intelligence
+
+            Explore Olympic athletes, countries, medals, disciplines,
+            schedules and venues through interactive analytics.
+            """
+        )
 
         with gr.Tabs():
 
+            # ------------------------------------------------
             # 1. OVERVIEW
+            # ------------------------------------------------
 
             with gr.Tab("Overview"):
 
@@ -289,13 +353,15 @@ def create_dashboard():
 
                 gr.Plot(value=create_top_countries())
 
+            # ------------------------------------------------
             # 2. ANALYTICS
+            # ------------------------------------------------
 
             with gr.Tab("Analytics"):
 
                 with gr.Tabs():
 
-                    # GLOBAL ANALYTICS
+                    # Global Analytics
                     with gr.Tab("Global Analytics"):
 
                         gr.Markdown("## Global Olympic Performance")
@@ -318,11 +384,10 @@ def create_dashboard():
                                 interactive=False,
                             )
 
-                    # ATHLETES
+                    # Athletes
                     with gr.Tab("Athletes"):
 
                         gr.Markdown("## Athlete Analytics")
-
                         gr.Markdown("### Athlete Statistics")
 
                         with gr.Row():
@@ -369,8 +434,9 @@ def create_dashboard():
                                 interactive=False,
                             )
 
-
-                        gr.Markdown("### Athlete Demographics & Distribution")
+                        gr.Markdown(
+                            "### Athlete Demographics & Distribution"
+                        )
 
                         with gr.Row():
                             gr.Plot(value=create_gender_chart())
@@ -380,16 +446,17 @@ def create_dashboard():
                             gr.Plot(value=create_discipline_chart())
                             gr.Plot(value=create_age_chart())
 
-                    # SCHEDULE & VENUES
+                    # Schedule & Venues
                     with gr.Tab("Schedule & Venues"):
 
                         gr.Markdown("## Olympic Schedule")
-
-                        gr.Markdown("###  Schedule Overview")
+                        gr.Markdown("### Schedule Overview")
 
                         with gr.Row():
                             gr.Number(
-                                value=schedule_stats["total_schedule_records"],
+                                value=schedule_stats[
+                                    "total_schedule_records"
+                                ],
                                 label="Total Schedule Records",
                                 precision=0,
                                 interactive=False,
@@ -420,7 +487,9 @@ def create_dashboard():
                         gr.Markdown("### Schedule Analytics")
 
                         with gr.Row():
-                            gr.Plot(value=create_schedule_discipline_chart())
+                            gr.Plot(
+                                value=create_schedule_discipline_chart()
+                            )
                             gr.Plot(value=create_schedule_date_chart())
 
                         gr.Markdown("### Olympic Venues")
@@ -431,7 +500,9 @@ def create_dashboard():
                             interactive=False,
                         )
 
+            # ------------------------------------------------
             # 3. AI MISSIONS
+            # ------------------------------------------------
 
             with gr.Tab("AI Missions"):
 
@@ -451,9 +522,8 @@ def create_dashboard():
 
                     # Mission 5: Olympic Detective
                     add_olympic_detective_tab()
-                    
+
                     # Mission 6: Rewrite Olympic History
                     add_history_rewrite_tab()
 
     return dashboard
-
